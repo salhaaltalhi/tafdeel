@@ -47,6 +47,7 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{font:inherit;cursor:pointer;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:6px 16px}
 .opt:hover{border-color:var(--green)}
+.opt.sel{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700}
 .opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
 .opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .opt:disabled{cursor:default}
@@ -143,13 +144,13 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 
     <section class="ex" id="ex1">
       <h2><span class="num">١</span>اختاري الإجابة الصحيحة</h2>
-      <p class="hint">اضغطي على الإجابة، وستظهر النتيجة فورًا.</p>
+      <p class="hint">اختاري إجابة واحدة لكل سؤال، ويمكنك تغييرها قبل الإنهاء.</p>
       <div id="mcq"></div>
     </section>
 
     <section class="ex" id="ex2">
       <h2><span class="num">٢</span>صوغي اسم التفضيل</h2>
-      <p class="hint">اكتبي اسم التفضيل من كل فعل ثم اضغطي «تحقّق». (لا داعي لكتابة التشكيل)</p>
+      <p class="hint">اكتبي اسم التفضيل من كل فعل. (لا داعي لكتابة التشكيل)</p>
       <div id="form"></div>
     </section>
 
@@ -167,15 +168,14 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
       <label for="myword" class="hint" style="display:block;margin:10px 0 4px">اسم التفضيل في جملتي:</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <input type="text" id="myword" placeholder="مثال: أجمل" style="flex:1 1 180px;width:auto">
-        <button class="btn" id="check4" type="button">تحقّق</button>
       </div>
       <div class="fb" id="fb4" aria-live="polite"></div>
     </section>
 
     <div class="score" role="status" aria-live="polite">
-      <span>نتيجتك: <span id="pts">0</span> من <span id="total">0</span> &nbsp;<span class="stars" id="stars"></span></span>
+      <span>أجبتِ عن <span id="pts">0</span> من <span id="total">0</span> &nbsp;<span class="stars" id="stars"></span></span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn show" type="button" id="showres">عرض النتيجة</button>
+        <button class="btn show" type="button" id="showres">إنهاء وعرض النتيجة</button>
         <button class="btn" type="button" id="reset">ابدئي من جديد</button>
       </span>
     </div>
@@ -202,17 +202,24 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 <script>
 document.getElementById("printbtn").addEventListener("click", () => window.print());
 const strip = s => (s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/\s+/g," ").trim();
-let score = 0, total = 0;
-const done = new Set();
-const ptsEl = document.getElementById("pts"), totEl = document.getElementById("total"), starsEl = document.getElementById("stars");
+let score = 0, total = 0, graded = false;
 const okSet = new Set();
-let resultShown = false;
-function award(id, ok){ if(done.has(id)) return; done.add(id); if(ok){ score++; okSet.add(id); } renderScore();
-  if(done.size===total && !resultShown){ resultShown = true; setTimeout(showResult, 900); } }
-function renderScore(){
-  ptsEl.textContent = score; totEl.textContent = total;
-  const pct = total ? score/total : 0;
-  starsEl.textContent = done.size===total ? (pct>=.9?"★★★":pct>=.6?"★★☆":"★☆☆") + (pct>=.9?" ممتازة يا بطلة!":pct>=.6?" أحسنتِ!":" راجعي القاعدة وحاولي مجددًا") : "";
+const ptsEl = document.getElementById("pts"), totEl = document.getElementById("total"), starsEl = document.getElementById("stars");
+const picks = {};           // m0..m4 -> option index, c0..c5 -> "m"/"t"
+const fbFor = {};           // id -> feedback element
+function answered(){
+  let n = Object.keys(picks).length;
+  FORM.forEach((f,i)=>{ if(document.getElementById("f"+i).value.trim()) n++; });
+  if(document.getElementById("mysent").value.trim() && document.getElementById("myword").value.trim()) n++;
+  return n;
+}
+function renderScore(){ ptsEl.textContent = answered(); totEl.textContent = total; starsEl.textContent = ""; }
+function pick(group, id, value, btn){
+  if(graded) return;
+  picks[id] = value;
+  group.querySelectorAll(".opt").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-pressed","false"); });
+  btn.classList.add("sel"); btn.setAttribute("aria-pressed","true");
+  renderScore();
 }
 
 /* ---- 1: MCQ ---- */
@@ -228,17 +235,10 @@ MCQ.forEach((m,i)=>{
   total++;
   const d = document.createElement("div"); d.className="q";
   d.innerHTML = `<p>${i+1}. ${m.q}</p><div class="opts"></div><div class="fb" aria-live="polite"></div>`;
-  const opts = d.querySelector(".opts"), fb = d.querySelector(".fb");
+  const opts = d.querySelector(".opts"); fbFor["m"+i] = d.querySelector(".fb");
   m.o.forEach((t,k)=>{
-    const b = document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=t; b.id=`m${i}o${k}`;
-    b.onclick = ()=>{
-      const ok = k===m.a;
-      opts.querySelectorAll(".opt").forEach((x,j)=>{ x.disabled=true; if(j===m.a) x.classList.add("right"); });
-      if(!ok) b.classList.add("wrong");
-      fb.className = "fb " + (ok?"ok":"no");
-      fb.textContent = (ok?"✔ إجابة صحيحة. ":"✘ ليست صحيحة. ") + m.e;
-      award("m"+i, ok);
-    };
+    const b = document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=t; b.id=`m${i}o${k}`; b.setAttribute("aria-pressed","false");
+    b.onclick = ()=> pick(opts, "m"+i, k, b);
     opts.appendChild(b);
   });
   mcqBox.appendChild(d);
@@ -255,17 +255,9 @@ const formBox = document.getElementById("form");
 FORM.forEach((f,i)=>{
   total++;
   const r = document.createElement("div"); r.className="row";
-  r.innerHTML = `<span class="verb">${f.v}</span><input type="text" id="f${i}" aria-label="اسم التفضيل من ${f.v}"><button class="btn" type="button">تحقّق</button><div class="fb" style="grid-column:1/-1" aria-live="polite"></div>`;
-  const inp = r.querySelector("input"), btn = r.querySelector("button"), fb = r.querySelector(".fb");
-  const check = ()=>{
-    if(!inp.value.trim()){ fb.className="fb no"; fb.textContent="اكتبي إجابتك أولًا."; return; }
-    const ok = f.a.includes(strip(inp.value));
-    fb.className = "fb " + (ok?"ok":"no");
-    fb.textContent = ok ? "✔ أحسنتِ!" : "✘ الإجابة الصحيحة: " + f.show;
-    inp.disabled = true; btn.disabled = true;
-    award("f"+i, ok);
-  };
-  btn.onclick = check; inp.addEventListener("keydown", e=>{ if(e.key==="Enter") check(); });
+  r.innerHTML = `<span class="verb">${f.v}</span><input type="text" id="f${i}" autocomplete="off" aria-label="اسم التفضيل من ${f.v}"><div class="fb" style="grid-column:1/-1" aria-live="polite"></div>`;
+  fbFor["f"+i] = r.querySelector(".fb");
+  r.querySelector("input").addEventListener("input", renderScore);
   formBox.appendChild(r);
 });
 
@@ -275,28 +267,53 @@ const clsBox = document.getElementById("cls");
 CLS.forEach(([w,t],i)=>{
   total++;
   const c = document.createElement("div"); c.className="card";
-  c.innerHTML = `<div class="w">${w}</div><div class="opts"><button type="button" class="opt" id="c${i}m">مبالغة</button><button type="button" class="opt" id="c${i}t">تفضيل</button></div>`;
-  const [bm, bt] = c.querySelectorAll("button");
-  [[bm,"m"],[bt,"t"]].forEach(([b,k])=> b.onclick = ()=>{
-    const ok = k===t; bm.disabled = bt.disabled = true;
-    (t==="m"?bm:bt).classList.add("right"); if(!ok) b.classList.add("wrong");
-    award("c"+i, ok);
-  });
+  c.innerHTML = `<div class="w">${w}</div><div class="opts"><button type="button" class="opt" id="c${i}m" aria-pressed="false">مبالغة</button><button type="button" class="opt" id="c${i}t" aria-pressed="false">تفضيل</button></div>`;
+  const opts = c.querySelector(".opts");
+  c.querySelectorAll("button").forEach(b => b.onclick = ()=> pick(opts, "c"+i, b.id.slice(-1), b));
   clsBox.appendChild(c);
 });
 
 /* ---- 4: own sentence ---- */
 total++;
-document.getElementById("check4").onclick = ()=>{
-  const s = strip(document.getElementById("mysent").value), w = strip(document.getElementById("myword").value), fb = document.getElementById("fb4");
-  if(!s || !w){ fb.className="fb no"; fb.textContent="اكتبي الجملة واسم التفضيل أولًا."; return; }
-  if(!s.includes(w)){ fb.className="fb no"; fb.textContent="الكلمة التي كتبتِها غير موجودة في جملتك. راجعي الكتابة."; return; }
-  const ok = /^ا..[^\s]?$/.test(w) && w.length>=3 && w.length<=5 || w==="خير" || w==="شر";
-  if(ok){ fb.className="fb ok"; fb.textContent="✔ رائع! اسم تفضيل على وزن «أفعل». اعرضي جملتك على معلمتك ومجموعتك."; award("s4", true); }
-  else { fb.className="fb no"; fb.textContent="تأكّدي أن اسم التفضيل على وزن «أفعل» (مثل: أجمل، أكبر) أو كلمة «خير / شر»."; }
-};
+["mysent","myword"].forEach(id => document.getElementById(id).addEventListener("input", renderScore));
 
-document.getElementById("reset").onclick = ()=>{ location.reload(); };
+/* ---- grading (only when the student finishes) ---- */
+function grade(){
+  graded = true; score = 0; okSet.clear();
+  const mark = (id, ok) => { if(ok){ score++; okSet.add(id); } };
+  MCQ.forEach((m,i)=>{
+    const sel = picks["m"+i], ok = sel === m.a, fb = fbFor["m"+i];
+    document.querySelectorAll(`[id^="m${i}o"]`).forEach((x,j)=>{ x.disabled = true; x.classList.remove("sel"); if(j===m.a) x.classList.add("right"); else if(j===sel) x.classList.add("wrong"); });
+    fb.className = "fb " + (ok?"ok":"no");
+    fb.textContent = (ok ? "✔ إجابة صحيحة. " : sel === undefined ? "✘ لم تُجيبي. " : "✘ ليست صحيحة. ") + m.e;
+    mark("m"+i, ok);
+  });
+  FORM.forEach((f,i)=>{
+    const inp = document.getElementById("f"+i), ok = f.a.includes(strip(inp.value)), fb = fbFor["f"+i];
+    inp.disabled = true;
+    fb.className = "fb " + (ok?"ok":"no");
+    fb.textContent = ok ? "✔ أحسنتِ!" : "✘ الإجابة الصحيحة: " + f.show;
+    mark("f"+i, ok);
+  });
+  CLS.forEach(([w,t],i)=>{
+    const sel = picks["c"+i], ok = sel === t;
+    ["m","t"].forEach(k=>{ const b = document.getElementById(`c${i}${k}`); b.disabled = true; b.classList.remove("sel"); if(k===t) b.classList.add("right"); else if(k===sel) b.classList.add("wrong"); });
+    mark("c"+i, ok);
+  });
+  const s = strip(document.getElementById("mysent").value), w = strip(document.getElementById("myword").value), fb = document.getElementById("fb4");
+  document.getElementById("mysent").disabled = document.getElementById("myword").disabled = true;
+  let ok = false;
+  if(!s || !w){ fb.textContent = "✘ لم تكتبي الجملة واسم التفضيل."; }
+  else if(!s.includes(w)){ fb.textContent = "✘ الكلمة التي كتبتِها غير موجودة في جملتك."; }
+  else if((/^ا..[^\s]?$/.test(w) && w.length>=3 && w.length<=5) || w==="خير" || w==="شر"){ ok = true; fb.textContent = "✔ رائع! اسم تفضيل على وزن «أفعل»."; }
+  else { fb.textContent = "✘ اسم التفضيل يأتي على وزن «أفعل» (مثل: أجمل، أكبر) أو «خير / شر»."; }
+  fb.className = "fb " + (ok?"ok":"no");
+  mark("s4", ok);
+  starsEl.textContent = `— النتيجة: ${score} من ${total}`;
+}
+
+document.getElementById("reset").onclick = ()=>{ try { sessionStorage.setItem("fresh", "1"); } catch (e) {} location.reload(); };
+renderScore();
 
 /* ---- results page ---- */
 const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -327,7 +344,13 @@ function showResult(){
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.strokeDashoffset = 326.7 * (1 - pct/100); }));
   if (pct >= 80) confetti();
 }
-document.getElementById("showres").onclick = () => { resultShown = true; showResult(); };
+let warned = false;
+document.getElementById("showres").onclick = () => {
+  if(graded){ showResult(); return; }
+  const left = total - answered();
+  if(left > 0 && !warned){ warned = true; starsEl.textContent = `— بقي ${left} بلا إجابة. اضغطي «إنهاء» مرة أخرى للتأكيد`; return; }
+  grade(); showResult();
+};
 document.getElementById("review").onclick = () => { document.getElementById("view-result").hidden = true; document.getElementById("view-sheet").hidden = false; window.scrollTo({ top: 0 }); };
 document.getElementById("retry").onclick = () => { try { sessionStorage.setItem("fresh", "1"); } catch (e) {} location.reload(); };
 document.getElementById("printres").onclick = () => { document.body.classList.add("printing-result"); window.print(); setTimeout(() => document.body.classList.remove("printing-result"), 500); };
