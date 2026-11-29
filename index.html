@@ -67,6 +67,35 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 .score button{background:var(--surface);color:var(--green)}
 .reveal{display:block;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--gold-soft);font-size:.95rem}
 @media (max-width:520px){.row{grid-template-columns:1fr auto}.row .verb{grid-column:1/-1}h1{font-size:1.7rem}}
+
+.printbtn{font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--green);background:var(--surface);color:var(--green);border-radius:999px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px}
+.printbtn:hover{background:var(--green-soft)}
+.printbtn svg{width:18px;height:18px}
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#999;--green:#000;--green-soft:#fff;color-scheme:light}
+  body{background:#fff;color:#000;font-size:13pt;padding:0}
+  .printbtn,.score,.fb,.row .btn,#check4{display:none!important}
+  .hint{color:#333;margin-bottom:6px}
+  .print-only{display:block}
+  .print-head{display:flex!important;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;border:1.5px solid #000;border-radius:8px;padding:6px 12px;font-size:11pt;margin-bottom:8px}
+  header.top{padding-block:0 6px}
+  h1{color:#000;font-size:22pt}
+  section.ex{border:1.5px solid #000;border-radius:10px;padding:10px 14px;margin-bottom:10px;break-inside:avoid}
+  .ex h2{font-size:14pt}
+  .num{background:#fff;color:#000;border:1.5px solid #000}
+  .q{padding-block:6px;break-inside:avoid}
+  .opt{background:#fff!important;color:#000!important;border:1px solid #000!important;font-weight:400!important;padding:2px 12px}
+  .opt::before{content:"○ "}
+  input[type=text],textarea{border:0;border-bottom:1.5px dotted #000;border-radius:0;background:#fff;color:transparent!important}
+  input::placeholder,textarea::placeholder{color:transparent}
+  textarea{height:3.2em;resize:none}
+  .card{background:#fff;border-color:#000;break-inside:avoid}
+  .classify{grid-template-columns:repeat(3,1fr)}
+  .row{grid-template-columns:auto 1fr;border-top:1px dashed #999}
+  .row .verb{grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -78,7 +107,11 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
       <h1>اسم التفضيل 🇸🇦</h1>
       <p class="sub">ورقة عمل تفاعلية: «المملكة الأفضل»</p>
     </div>
+    <button class="printbtn" type="button" id="printbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>طباعة ورقة العمل</button>
   </header>
+  <div class="print-only print-head" style="display:none">
+    <span>المعلمة: صالحة الطلحي</span><span>الصف: الثالث متوسط</span><span>المادة: لغتي الخالدة</span><span>الدرجة: ........ / ١٦</span>
+  </div>
 
   <!-- ============ WORKSHEET ============ -->
   <main id="view-sheet">
@@ -126,6 +159,7 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 </div>
 
 <script>
+document.getElementById("printbtn").addEventListener("click", () => window.print());
 const strip = s => (s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/\s+/g," ").trim();
 let score = 0, total = 0;
 const done = new Set();
