@@ -35,7 +35,7 @@ nav.tabs a{font-family:var(--body);font-weight:600;text-decoration:none;color:va
 nav.tabs a[aria-current="page"]{background:var(--green);color:var(--surface)}
 .who{display:flex;flex-wrap:wrap;gap:12px;margin-block:12px 20px}
 .who label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-size:.9rem;color:var(--muted)}
-input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;width:100%}
+select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;width:100%}
 input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 section.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
 .ex h2{font-family:var(--display);font-size:1.35rem;margin:0 0 4px;display:flex;align-items:center;gap:10px}
@@ -138,8 +138,7 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
   <!-- ============ WORKSHEET ============ -->
   <main id="view-sheet">
     <div class="who">
-      <label for="sname">اسم الطالبة<input type="text" id="sname" placeholder="اكتبي اسمك"></label>
-      <label for="sgroup">المجموعة<input type="text" id="sgroup" placeholder="مثلًا: مجموعة الرؤية"></label>
+      <label for="sgroup">المجموعة<select id="sgroup"><option value="">اختاري مجموعتك</option><option>مجموعة السياحة</option><option>مجموعة الرؤية</option><option>مجموعة التقنية</option></select></label>
     </div>
 
     <section class="ex" id="ex1">
@@ -303,14 +302,14 @@ document.getElementById("reset").onclick = ()=>{ location.reload(); };
 const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const SECTIONS = [["m","اختاري الإجابة الصحيحة"],["f","صوغي اسم التفضيل"],["c","مبالغة أم تفضيل؟"],["s","المملكة الأفضل"]];
 function showResult(){
-  const name = document.getElementById("sname").value.trim();
+  const group = document.getElementById("sgroup").value.trim();
   const pct = total ? Math.round(score/total*100) : 0;
-  document.getElementById("rtitle").textContent = name ? `أحسنتِ يا ${name}!` : "نتيجتك";
+  document.getElementById("rtitle").textContent = group ? `نتيجة ${group}` : "نتيجتكنّ";
   document.getElementById("rof").textContent = `${AR(score)} من ${AR(total)}`;
   document.getElementById("rpct").textContent = AR(pct) + "٪";
   const st = pct>=90?3:pct>=60?2:pct>0?1:0;
   document.getElementById("rstars").textContent = "★".repeat(st) + "☆".repeat(3-st);
-  document.getElementById("rmsg").textContent = pct>=90 ? "ممتازة يا بطلة! أتقنتِ اسم التفضيل 🎉" : pct>=60 ? "أحسنتِ! راجعي الأخطاء القليلة لتصلي إلى القمة" : "لا بأس، راجعي القاعدة ثم أعيدي الاختبار، وستتفوقين";
+  document.getElementById("rmsg").textContent = pct>=90 ? "ممتازات يا بطلات! أتقنتنّ اسم التفضيل 🎉" : pct>=60 ? "أحسنتنّ! راجعن الأخطاء القليلة لتصلن إلى القمة" : "لا بأس، راجعن القاعدة ثم أعدن الاختبار، وستتفوقن";
   const ul = document.getElementById("rbreak"); ul.innerHTML = "";
   SECTIONS.forEach(([pre, label]) => {
     const all = [...Array(total).keys()];
@@ -332,7 +331,7 @@ document.getElementById("showres").onclick = () => { resultShown = true; showRes
 document.getElementById("review").onclick = () => { document.getElementById("view-result").hidden = true; document.getElementById("view-sheet").hidden = false; window.scrollTo({ top: 0 }); };
 document.getElementById("retry").onclick = () => { try { sessionStorage.setItem("fresh", "1"); } catch (e) {} location.reload(); };
 document.getElementById("printres").onclick = () => { document.body.classList.add("printing-result"); window.print(); setTimeout(() => document.body.classList.remove("printing-result"), 500); };
-try { if (sessionStorage.getItem("fresh")) { sessionStorage.removeItem("fresh"); document.querySelectorAll("input,textarea").forEach(el => el.value = ""); } } catch (e) {}
+try { if (sessionStorage.getItem("fresh")) { sessionStorage.removeItem("fresh"); document.querySelectorAll("input,textarea,select").forEach(el => el.value = ""); } } catch (e) {}
 
 function confetti(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
