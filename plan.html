@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تخطيط درس التفضيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --ink:#13302A; --muted:#5B6F69; --green:#0A5C45; --green2:#0A7A5A; --mint:#E6F4EE; --gold:#B26B00; --goldsoft:#FFF4DF;
+  --line:#CFDDD7; --paper:#FFFFFF; --bg:#EEF3F1;
+  --font:"Cairo","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.page{max-width:900px;margin:0 auto;background:var(--paper);border-radius:14px;box-shadow:0 6px 30px rgba(19,48,42,.08);padding:28px 32px}
+.toolbar{max-width:900px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar a{color:var(--green);font-weight:700}
+.btn{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:9px 22px;background:var(--green);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+header.top{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;border-bottom:3px solid var(--green);padding-bottom:14px;margin-bottom:16px}
+.eyebrow{color:var(--gold);font-weight:700;font-size:.95rem;margin:0}
+h1{margin:2px 0 0;font-size:1.9rem;line-height:1.3;color:var(--green);text-wrap:balance}
+.sub{margin:2px 0 0;color:var(--muted)}
+.qr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.75rem;color:var(--muted);text-align:center}
+.qr img{width:104px;height:104px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}
+
+h2{font-size:1.15rem;color:#fff;background:var(--green);border-radius:8px;padding:4px 14px;margin:22px 0 10px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:start}
+th{background:var(--mint);color:var(--green);font-weight:700}
+.info td:nth-child(odd){background:var(--mint);color:var(--green);font-weight:700;width:14%;white-space:nowrap}
+.wrap{overflow-x:auto}
+ol,ul{margin:0;padding-inline-start:22px}
+li{margin-block:2px}
+.goal{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.goal b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green2);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 14px;background:#fff}
+.chip small{color:var(--muted)}
+.proc td:first-child{font-weight:700;color:var(--green)}
+.proc td.t{text-align:center;font-weight:700;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.proc td.s{text-align:center;color:var(--muted);white-space:nowrap;font-size:.85rem}
+.tag{display:inline-block;background:var(--goldsoft);color:var(--gold);border-radius:6px;padding:0 8px;font-size:.8rem;font-weight:700;margin-inline-start:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.box h3{margin:0 0 4px;font-size:1rem;color:var(--green)}
+.ans{color:var(--muted);font-size:.88rem}
+.lines div{border-bottom:1px dotted #9DB2A8;height:28px}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;text-align:center}
+.sign div{border-top:1px solid var(--ink);padding-top:4px;font-weight:600}
+footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:640px){ .page{padding:18px 16px} header.top{grid-template-columns:1fr} .grid2{grid-template-columns:1fr} .sign{grid-template-columns:1fr} h1{font-size:1.5rem} }
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;padding:0;font-size:11.5pt}
+  .toolbar{display:none}
+  .page{box-shadow:none;border-radius:0;padding:0;max-width:none}
+  h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  th,.info td:nth-child(odd),.goal b,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr,.goal,.box{break-inside:avoid}
+  h2{break-after:avoid}
+  .wrap{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="./">← ورقة العمل التفاعلية</a>
+  <button class="btn" type="button" id="print">طباعة الخطة</button>
+</div>
+
+<article class="page">
+  <header class="top">
+    <div>
+      <p class="eyebrow">لغتي الخالدة • الأسلوب اللغوي</p>
+      <h1>تخطيط درس: التفضيل «المملكة الأفضل»</h1>
+      <p class="sub">المعلمة: صالحة الطلحي</p>
+    </div>
+    <div class="qr"><img alt="باركود خطة الدرس" src="data:image/png;base64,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"><span>امسح لفتح الخطة</span></div>
+  </header>
+
+  <h2>بيانات الدرس</h2>
+  <table class="info">
+    <tr><td>المادة</td><td>لغتي الخالدة</td><td>الصف</td><td>الثالث متوسط</td></tr>
+    <tr><td>الدرس</td><td>الأسلوب اللغوي: التفضيل</td><td>الزمن</td><td>٤٥ دقيقة</td></tr>
+    <tr><td>الحصة</td><td>الثانية</td><td>اليوم</td><td>الاثنين &nbsp;/ &nbsp;التاريخ: ........................</td></tr>
+    <tr><td>المصدر</td><td>كتاب الطالبة ص ٢٥١ – ٢٥٣</td><td>الفصل</td><td>........................</td></tr>
+  </table>
+
+  <h2>أهداف الدرس</h2>
+  <div class="goal"><b>١</b><span>أن تستنتج الطالبة مفهوم اسم التفضيل وصياغته من خلال الأمثلة المعروضة استنتاجًا صحيحًا.</span></div>
+  <div class="goal"><b>٢</b><span>أن تصوغ الطالبة اسم التفضيل من الأفعال المستوفية للشروط، في جمل من إنشائها توظيفًا سليمًا.</span></div>
+  <div class="goal"><b>٣</b><span>أن تستشعر الطالبة مكانة المملكة العربية السعودية وإنجازاتها مستخدمةً أسلوب التفضيل.</span></div>
+
+  <h2>إستراتيجيات التدريس</h2>
+  <div class="chips">
+    <span class="chip">الصف المقلوب</span>
+    <span class="chip">رحلة استكشافية <small>(التعلم بالاستقصاء)</small></span>
+    <span class="chip">التعلم الغامر <small>(ورقة عمل تفاعلية)</small></span>
+    <span class="chip">المقارنة واتخاذ القرار <small>(تفكير ناقد)</small></span>
+    <span class="chip">التلعيب <small>(تحدي المجموعات)</small></span>
+  </div>
+
+  <h2>الوسائل ومصادر التعلم</h2>
+  <div class="grid2">
+    <div class="box">
+      <ul>
+        <li>عرض تقديمي تفاعلي (٢٦ شريحة) تظهر إجاباته بالضغط.</li>
+        <li>كتاب الطالبة: التهيئة، أحاكي، أستنتج، أعلمُ أنّ، أطبّق.</li>
+        <li>السبورة والسبورات الصغيرة للإجابات الجماعية.</li>
+        <li>بطاقات المجموعات الثلاث: السياحة، الرؤية، التقنية.</li>
+      </ul>
+    </div>
+    <div class="box" style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
+      <ul>
+        <li>ورقة العمل التفاعلية (تصحيح ونتيجة في النهاية) عبر الباركود.</li>
+        <li>منصة مدرستي، ومنصة عين.</li>
+        <li>قناة المعلمة على يوتيوب (فيديو الصف المقلوب).</li>
+      </ul>
+      <div class="qr"><img alt="باركود ورقة العمل" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATYAAAE2CAIAAABk3in+AAAF6UlEQVR4nO3dMXJkNRRAUUw5Y1/sgtXNLtgX8SeFALVrxBtd9ZyTutr+7u5bSl49fTzP8wtQ9evpBwBWJAppEoU0iUKaRCFNopAmUUiTKKRJFNI+1z/+7Y/ff8xz/DB/ffvzu1+7fjd2fvPO31079VTNd6Np/V45RSFNopAmUUiTKKRJFNIkCmkShTSJQppEIe3FdNHa3ATJjp3pk1OTKzuTOnP/742TSe/3nXSKQppEIU2ikCZRSJMopEkU0iQKaRKFNIlC2tZ00drcpM6pCZKdKZ9Tz3zqU2huGLrxO+kUhTSJQppEIU2ikCZRSJMopEkU0iQKaRKFtMHpovfTnNSZu+tt5+/eOHvU5BSFNIlCmkQhTaKQJlFIkyikSRTSJAppEoU000X/cuNdYHPm5pb4OqcopEkU0iQKaRKFNIlCmkQhTaKQJlFIkyikDU4XNSdmduxMzMxtJ5rbMLSj+ek3n2rNKQppEoU0iUKaRCFNopAmUUiTKKRJFNIkCmlb00Xvt59mbsqn6dRU06m73m7kFIU0iUKaRCFNopAmUUiTKKRJFNIkCmkShbQX00U37nqZ05w9an5GP9v/O8cpCmkShTSJQppEIU2ikCZRSJMopEkU0iQKaR/P8yx+PLdjZs6NM0Dvd+faqU+hufdo56mcopAmUUiTKKRJFNIkCmkShTSJQppEIU2ikPZiumitOYtz4+TK+8087Tg1IdT85jhFIU2ikCZRSJMopEkU0iQKaRKFNIlCmkQhbXB3UfO1c5pPtXbjvNSpZz7FKQppEoU0iUKaRCFNopAmUUiTKKRJFNIkCmlb00Vr9vF83Y33ec1N6pyaAWrOHjlFIU2ikCZRSJMopEkU0iQKaRKFNIlCmkQhLXoz2pzmTp215jamHTfuPdqx8/86RSFNopAmUUiTKKRJFNIkCmkShTSJQppEIe1z/eNTu4ua96Y1b85q7mpqTp6d2re0wykKaRKFNIlCmkQhTaKQJlFIkyikSRTSJAppL6aLmm6cH5qbPmnO8TRvRlv/5uY3xykKaRKFNIlCmkQhTaKQJlFIkyikSRTSJAppW9NFc1M+O/MlpzbQ2Gz0dXPfjbVT3w03o8HbkiikSRTSJAppEoU0iUKaRCFNopAmUUj7eJ7nu1986naztRtvv1o7taup+fnOac6WOUUhTaKQJlFIkyikSRTSJAppEoU0iUKaRCHtxXTR3DzN+80e7WhORJ3ae+Tv/pNTFNIkCmkShTSJQppEIU2ikCZRSJMopEkU0rZuRlubm9SZm/N4v+1E72du1qo54+UUhTSJQppEIU2ikCZRSJMopEkU0iQKaRKFtK3pouaulzmnpppO3V+248Z5qbnv1c5vdopCmkQhTaKQJlFIkyikSRTSJAppEoU0iULa1s1oN24nOvXM7zcR9X6ak1hOUUiTKKRJFNIkCmkShTSJQppEIU2ikCZRSHsxXfSzad6NtdbcbDT3VDvm/qM5TlFIkyikSRTSJAppEoU0iUKaRCFNopAmUUjb2l10o1MTQs3JpB03TibduBPLKQppEoU0iUKaRCFNopAmUUiTKKRJFNIkCmmfOy8+tc1lrTmLM7etpznlM2fuW9ecPHOKQppEIU2ikCZRSJMopEkU0iQKaRKFNIlC2tZ00dqNe2J2/m5zqunG2aNT7+TOBNjcu+EUhTSJQppEIU2ikCZRSJMopEkU0iQKaRKFtMHpIr5ubp7mxnvE5vY8ra3/7qmncopCmkQhTaKQJlFIkyikSRTSJAppEoU0iUKa6aL/zampl7nffGoG6MYdUXPvhlMU0iQKaRKFNIlCmkQhTaKQJlFIkyikSRTSBqeLTt1fdsrcLWOnbjebe+1ac2fS3G9ev9YpCmkShTSJQppEIU2ikCZRSJMopEkU0iQKaVvTRc0tMjtOzZesnZofunGz0dqpb6zdRfC2JAppEoU0iUKaRCFNopAmUUiTKKRJFNI+nuc5/QzAf3KKQppEIU2ikCZRSJMopEkU0iQKaRKFNIlC2t8IkjA55uJhIAAAAABJRU5ErkJggg==" style="width:84px;height:84px"><span>ورقة العمل</span></div>
+    </div>
+  </div>
+
+  <h2>التعلم القبلي</h2>
+  <p style="margin:0">صيغ المبالغة وأوزانها الخمسة: فعّال، مِفعال، فَعول، فَعيل، فَعِل. ومشاهدة فيديو قصير عن اسم التفضيل على قناة المعلمة قبل الحصة <span class="tag">الصف المقلوب</span></p>
+
+  <h2>إجراءات الدرس</h2>
+  <div class="wrap">
+  <table class="proc">
+    <thead><tr><th style="width:15%">الخطوة</th><th style="width:7%">الزمن</th><th>دور المعلمة</th><th>دور الطالبة</th><th style="width:9%">الشريحة</th></tr></thead>
+    <tbody>
+      <tr><td>الافتتاح والقوانين الصفية</td><td class="t">٢ د</td><td>ترحّب بالطالبات، وتعرض خطوات الدرس، وتتفق معهن على القوانين الصفية.</td><td>تقرأ القوانين وتلتزم بها، وتعرف مجموعتها.</td><td class="s">١ – ٣</td></tr>
+      <tr><td>مراجعة الدرس السابق</td><td class="t">٣ د</td><td>تراجع صيغ المبالغة وأوزانها، وتطلب استخراج الصيغة ووزنها من جمل وطنية.</td><td>تذكر الأوزان وأمثلتها، وتستخرج صيغة المبالغة ووزنها.</td><td class="s">٤ – ٥</td></tr>
+      <tr><td>التمهيد: رحلة إلى القمة</td><td class="t">٤ د</td><td>تقود رحلة المحطات الثلاث (السياحة، التقنية، الرؤية) بأسئلة «أيهما أفضل؟»، ثم «لحظة الاكتشاف».<span class="tag">رحلة استكشافية</span></td><td>تقارن وتجيب، وتلاحظ الكلمات: أجمل، أسرع، أدق، أعظم… وتكتشف القاسم المشترك.</td><td class="s">٦ – ٧</td></tr>
+      <tr><td>الأهداف والإستراتيجيات</td><td class="t">١ د</td><td>تعرض أهداف الدرس هدفًا هدفًا، وتعرّف بإستراتيجيات الحصة.</td><td>تقرأ الأهداف.</td><td class="s">٨ – ٩</td></tr>
+      <tr><td>التهيئة <span class="tag">تقويم قبلي</span></td><td class="t">٣ د</td><td>تعرض حديث «المؤمن الذي يخالط الناس… أفضل» وتطرح الأسئلة الخمسة.</td><td>تحدد الصفة المشتركة، ومن زاد فيها، والكلمة الدالة على التفضيل.</td><td class="s">١٠</td></tr>
+      <tr><td>استنتاج اسم التفضيل</td><td class="t">٦ د</td><td>توجّه نشاط «أحاكي» بجمله السبع، وتُظهر النموذج بعد محاكاة الطالبات.<span class="tag">الاستقصاء</span></td><td>تحاكي الجمل، وتستنتج أن شيئين اشتركا في صفة وزاد أحدهما على الآخر فيها.</td><td class="s">١١ – ١٢</td></tr>
+      <tr><td>شرح القاعدة</td><td class="t">٥ د</td><td>تبني خريطة «أستنتج» (التعريف والأركان)، وتشرح «أعلمُ أنّ»: الصوغ المباشر وشروطه، المؤنث فُعلى، خير وشر، الصوغ غير المباشر.</td><td>تكمل الخريطة، وتذكر أمثلة لكل حالة.</td><td class="s">١٣ – ١٤</td></tr>
+      <tr><td>التفضيل في حياتنا</td><td class="t">٥ د</td><td>تربط الأسلوب بالقرآن والسنة، وبالاجتماعيات وواقع المملكة (إكسبو ٢٠٣٠، كأس العالم ٢٠٣٤)، وبالولاء لولاة الأمر.<span class="tag">المقارنة واتخاذ القرار</span></td><td>تستخرج أسماء التفضيل ودلالتها من الآيات والأحاديث والجمل الوطنية.</td><td class="s">١٥ – ١٧</td></tr>
+      <tr><td>مناظرة الأفضل <span class="tag">تقويم تكويني</span></td><td class="t">٦ د</td><td>تدير مناظرة «مَن يصنع مستقبل المملكة الأفضل؟»: متحدثة لكل مجموعة، ٢٠ ثانية للإقناع، ثم «التحدي المفاجئ».<span class="tag">التلعيب</span></td><td>تقنع باستخدام اسم التفضيل، ثم تختار عبارة تناسب مجالها وتحدد اسم التفضيل والمفضَّل والمفضَّل عليه.</td><td class="s">١٨ – ١٩</td></tr>
+      <tr><td>مسابقة المملكة الأفضل <span class="tag">تقويم ختامي</span></td><td class="t">٦ د</td><td>توزع مهام المجموعات (السياحة، الرؤية، التقنية) مع كلمات مساعدة، وتُظهر الجمل النموذجية ودلالاتها.</td><td>تكوّن كل مجموعة جمل تفضيل من الكلمات المساعدة، وتشرح دلالتها.</td><td class="s">٢٠ – ٢٣</td></tr>
+      <tr><td>ورقة العمل التفاعلية</td><td class="t">٢ د</td><td>تعرض الباركود وتوضح طريقة الحل (لا يظهر التصحيح إلا عند الإنهاء).<span class="tag">التعلم الغامر</span></td><td>تمسح الباركود، وتحل الورقة كاملة، وتطّلع على نتيجتها وأخطائها.</td><td class="s">٢٤</td></tr>
+      <tr><td>الواجب والغلق</td><td class="t">٢ د</td><td>تكلّف بالواجب، وتختم: «تعلّمنا اليوم كيف نُفضّل… لكن هناك حبًا لا يحتاج إلى مقارنة: حبُّ الوطن».</td><td>تدوّن الواجب، وتشارك جملة تفضيل عن وطنها.</td><td class="s">٢٥ – ٢٦</td></tr>
+      <tr><th colspan="2">المجموع</th><th colspan="3">٤٥ دقيقة</th></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>التقويم</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>التقويم القبلي</h3>
+      <ul>
+        <li>ما الصفة المشتركة بين المؤمنَين؟ <span class="ans">(الفضل)</span></li>
+        <li>من الذي زاد على الآخر؟ <span class="ans">(المؤمن الذي يخالط الناس)</span></li>
+        <li>ما الكلمة التي تمّ بها التفضيل؟ <span class="ans">(أفضل)</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>التقويم التكويني</h3>
+      <ul>
+        <li>مناظرة الأفضل: إقناع باستخدام اسم التفضيل.</li>
+        <li>التحدي المفاجئ: تحديد اسم التفضيل والمفضَّل والمفضَّل عليه في عبارة كل مجموعة.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>التقويم الختامي</h3>
+      <ul>
+        <li>مهام المجموعات: «العُلا ← متحف»، «أبها ← جميلة»، «نيوم ← حديثة»، «الاقتصاد ← متنوّع»، «الخدمات الرقمية ← معاملات أبشر»، «قطار الحرمين ← السرعة».</li>
+        <li>ورقة العمل التفاعلية: ١٦ سؤالًا بنتيجة وتصحيح فوري عند الإنهاء.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>الواجب المنزلي</h3>
+      <ul>
+        <li>حلّ واجب درس «التفضيل» على منصة مدرستي.</li>
+        <li>مراجعة الدرس على منصة عين.</li>
+        <li>مشاهدة الشرح على قناة المعلمة على يوتيوب.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>القيم ومهارات التفكير ومراعاة الفروق الفردية</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>القيم والاتجاهات</h3>
+      <ul>
+        <li>الاعتزاز بالوطن ومنجزاته.</li>
+        <li>الولاء لولاة الأمر وطاعتهم.</li>
+        <li>التقوى ميزان التفاضل بين الناس.</li>
+        <li>التعاون واحترام الرأي الآخر.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>مهارات التفكير</h3>
+      <ul>
+        <li>المقارنة والاستنتاج.</li>
+        <li>التفكير الناقد والإقناع.</li>
+        <li>التصنيف (مبالغة أم تفضيل).</li>
+      </ul>
+    </div>
+    <div class="box" style="grid-column:1/-1">
+      <h3>مراعاة الفروق الفردية</h3>
+      <ul>
+        <li>كلمات مساعدة ذهبية في مهام المجموعات للطالبات اللواتي يحتجن دعمًا.</li>
+        <li>إظهار الإجابات تدريجيًا بعد محاولة الطالبة، وتنوع الأنشطة بين الشفهي والكتابي والرقمي.</li>
+        <li>للمتميزات: صوغ اسم تفضيل غير مباشر، وتقديم جملة وطنية من إنشائهن في ورقة العمل.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>ملاحظات المعلمة والتأمل بعد الحصة</h2>
+  <div class="lines"><div></div><div></div><div></div></div>
+
+  <div class="sign">
+    <div>المعلمة: صالحة الطلحي</div>
+    <div>قائدة المدرسة</div>
+    <div>المشرفة التربوية</div>
+  </div>
+
+  <footer>خطة درس «التفضيل» — لغتي الخالدة — الصف الثالث المتوسط</footer>
+</article>
+
+<script>
+document.getElementById("print").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
