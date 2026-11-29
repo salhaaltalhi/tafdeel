@@ -30,6 +30,8 @@ h1{margin:2px 0 0;font-size:1.9rem;line-height:1.3;color:var(--green);text-wrap:
 
 h2{font-size:1.15rem;color:#fff;background:var(--green);border-radius:8px;padding:4px 14px;margin:22px 0 10px;display:inline-block}
 table{width:100%;border-collapse:collapse;font-size:.95rem}
+caption{text-align:start;caption-side:top}
+caption h2{margin-top:6px}
 th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:start}
 th{background:var(--mint);color:var(--green);font-weight:700}
 .info td:nth-child(odd){background:var(--mint);color:var(--green);font-weight:700;width:14%;white-space:nowrap}
@@ -50,18 +52,19 @@ li{margin-block:2px}
 .box h3{margin:0 0 4px;font-size:1rem;color:var(--green)}
 .ans{color:var(--muted);font-size:.88rem}
 .lines div{border-bottom:1px dotted #9DB2A8;height:28px}
-.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;text-align:center}
+.sign{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px;text-align:center}
 .sign div{border-top:1px solid var(--ink);padding-top:4px;font-weight:600}
 footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
 @media (max-width:640px){ .page{padding:18px 16px} header.top{grid-template-columns:1fr} .grid2{grid-template-columns:1fr} .sign{grid-template-columns:1fr} h1{font-size:1.5rem} }
 @media print{
   @page{size:A4;margin:10mm}
-  body{background:#fff;padding:0;font-size:11.5pt}
+  body{background:#fff;padding:0;font-size:11pt}
+  h2{margin:14px 0 8px}
   .toolbar{display:none}
   .page{box-shadow:none;border-radius:0;padding:0;max-width:none}
   h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   th,.info td:nth-child(odd),.goal b,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  tr,.goal,.box{break-inside:avoid}
+  tr,.goal,.box,.blk,.sign{break-inside:avoid}
   h2{break-after:avoid}
   .wrap{overflow:visible}
 }
@@ -83,19 +86,24 @@ footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
     <div class="qr"><img alt="باركود خطة الدرس" src="data:image/png;base64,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"><span>امسح لفتح الخطة</span></div>
   </header>
 
+  <section class="blk">
   <h2>بيانات الدرس</h2>
   <table class="info">
     <tr><td>المادة</td><td>لغتي الخالدة</td><td>الصف</td><td>الثالث متوسط</td></tr>
     <tr><td>الدرس</td><td>الأسلوب اللغوي: التفضيل</td><td>الزمن</td><td>٤٥ دقيقة</td></tr>
-    <tr><td>الحصة</td><td>الثانية</td><td>اليوم</td><td>الاثنين &nbsp;/ &nbsp;التاريخ: ........................</td></tr>
-    <tr><td>المصدر</td><td>كتاب الطالبة ص ٢٥١ – ٢٥٣</td><td>الفصل</td><td>........................</td></tr>
+    <tr><td>الحصة</td><td>الثانية</td><td>اليوم</td><td>الاثنين &nbsp;/ &nbsp;التاريخ: ٢٠ / ٦ / ١٤٤٧ هـ</td></tr>
+    <tr><td>المصدر</td><td>كتاب الطالبة ص ٢٥١ – ٢٥٣</td><td>الفصل</td><td>الثالث المتوسط</td></tr>
   </table>
 
+  </section>
+  <section class="blk">
   <h2>أهداف الدرس</h2>
   <div class="goal"><b>١</b><span>أن تستنتج الطالبة مفهوم اسم التفضيل وصياغته من خلال الأمثلة المعروضة استنتاجًا صحيحًا.</span></div>
   <div class="goal"><b>٢</b><span>أن تصوغ الطالبة اسم التفضيل من الأفعال المستوفية للشروط، في جمل من إنشائها توظيفًا سليمًا.</span></div>
   <div class="goal"><b>٣</b><span>أن تستشعر الطالبة مكانة المملكة العربية السعودية وإنجازاتها مستخدمةً أسلوب التفضيل.</span></div>
 
+  </section>
+  <section class="blk">
   <h2>إستراتيجيات التدريس</h2>
   <div class="chips">
     <span class="chip">الصف المقلوب</span>
@@ -105,6 +113,8 @@ footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
     <span class="chip">التلعيب <small>(تحدي المجموعات)</small></span>
   </div>
 
+  </section>
+  <section class="blk">
   <h2>الوسائل ومصادر التعلم</h2>
   <div class="grid2">
     <div class="box">
@@ -125,12 +135,15 @@ footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
     </div>
   </div>
 
+  </section>
+  <section class="blk">
   <h2>التعلم القبلي</h2>
   <p style="margin:0">صيغ المبالغة وأوزانها الخمسة: فعّال، مِفعال، فَعول، فَعيل، فَعِل. ومشاهدة فيديو قصير عن اسم التفضيل على قناة المعلمة قبل الحصة <span class="tag">الصف المقلوب</span></p>
 
-  <h2>إجراءات الدرس</h2>
+  </section>
   <div class="wrap">
   <table class="proc">
+    <caption><h2>إجراءات الدرس</h2></caption>
     <thead><tr><th style="width:15%">الخطوة</th><th style="width:7%">الزمن</th><th>دور المعلمة</th><th>دور الطالبة</th><th style="width:9%">الشريحة</th></tr></thead>
     <tbody>
       <tr><td>الافتتاح والقوانين الصفية</td><td class="t">٢ د</td><td>ترحّب بالطالبات، وتعرض خطوات الدرس، وتتفق معهن على القوانين الصفية.</td><td>تقرأ القوانين وتلتزم بها، وتعرف مجموعتها.</td><td class="s">١ – ٣</td></tr>
@@ -150,6 +163,7 @@ footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
   </table>
   </div>
 
+  <section class="blk">
   <h2>التقويم</h2>
   <div class="grid2">
     <div class="box">
@@ -184,6 +198,8 @@ footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
     </div>
   </div>
 
+  </section>
+  <section class="blk">
   <h2>القيم ومهارات التفكير ومراعاة الفروق الفردية</h2>
   <div class="grid2">
     <div class="box">
@@ -213,14 +229,16 @@ footer{margin-top:18px;color:var(--muted);font-size:.8rem;text-align:center}
     </div>
   </div>
 
+  </section>
+  <section class="blk">
   <h2>ملاحظات المعلمة والتأمل بعد الحصة</h2>
   <div class="lines"><div></div><div></div><div></div></div>
 
   <div class="sign">
     <div>المعلمة: صالحة الطلحي</div>
-    <div>قائدة المدرسة</div>
-    <div>المشرفة التربوية</div>
+    <div>مديرة المدرسة: خلود العتيبي</div>
   </div>
+  </section>
 
   <footer>خطة درس «التفضيل» — لغتي الخالدة — الصف الثالث المتوسط</footer>
 </article>
