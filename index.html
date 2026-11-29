@@ -96,6 +96,28 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
   .row{grid-template-columns:auto 1fr;border-top:1px dashed #999}
   .row .verb{grid-column:auto}
 }
+
+/* results view */
+.result{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding-block:28px 40px}
+.result h2{font-family:var(--display);font-size:2rem;margin:0;color:var(--green);text-wrap:balance}
+.ring{position:relative;width:min(220px,60vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:var(--line)} .ring .bar{stroke:var(--green);transition:stroke-dashoffset 1.2s ease}
+.ring .center{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+.ring .pct{font-family:var(--display);font-size:2.6rem;line-height:1;color:var(--ink)}
+.ring .of{color:var(--muted);font-size:.95rem}
+.rstars{font-size:2rem;letter-spacing:6px;color:var(--gold)}
+.rmsg{font-size:1.15rem;font-weight:600;margin:0}
+.breakdown{width:100%;max-width:520px;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.breakdown li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:start}
+.breakdown .bar2{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.breakdown .bar2 i{display:block;height:100%;background:var(--green);border-radius:99px}
+.breakdown b{font-variant-numeric:tabular-nums}
+.ractions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn.ghost{background:var(--surface);color:var(--green);border:1.5px solid var(--green)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.score .btn.show{background:var(--gold);color:#1b1404}
+@media print{ #view-result .ractions{display:none!important} #view-result{display:flex!important} body.printing-result #view-sheet{display:none!important} }
 </style>
 </head>
 <body>
@@ -104,7 +126,7 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>اسم التفضيل 🇸🇦</h1>
+      <h1>اسم التفضيل</h1>
       <p class="sub">ورقة عمل تفاعلية: «المملكة الأفضل»</p>
     </div>
     <button class="printbtn" type="button" id="printbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>طباعة ورقة العمل</button>
@@ -153,18 +175,41 @@ section.ex{background:var(--surface);border:1px solid var(--line);border-radius:
 
     <div class="score" role="status" aria-live="polite">
       <span>نتيجتك: <span id="pts">0</span> من <span id="total">0</span> &nbsp;<span class="stars" id="stars"></span></span>
-      <button class="btn" type="button" id="reset">ابدئي من جديد</button>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn show" type="button" id="showres">عرض النتيجة</button>
+        <button class="btn" type="button" id="reset">ابدئي من جديد</button>
+      </span>
     </div>
   </main>
+
+  <section id="view-result" class="result" hidden aria-live="polite">
+    <h2 id="rtitle">نتيجتك</h2>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle class="bar" id="rbar" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="center"><span class="pct" id="rpct">0٪</span><span class="of" id="rof"></span></div>
+    </div>
+    <div class="rstars" id="rstars" aria-label="التقييم"></div>
+    <p class="rmsg" id="rmsg"></p>
+    <ul class="breakdown" id="rbreak"></ul>
+    <div class="ractions">
+      <button class="btn" type="button" id="retry">إعادة الاختبار</button>
+      <button class="btn ghost" type="button" id="review">مراجعة إجاباتي</button>
+      <button class="btn gold" type="button" id="printres">طباعة النتيجة</button>
+    </div>
+  </section>
 </div>
 
+<canvas id="confetti" hidden></canvas>
 <script>
 document.getElementById("printbtn").addEventListener("click", () => window.print());
 const strip = s => (s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/\s+/g," ").trim();
 let score = 0, total = 0;
 const done = new Set();
 const ptsEl = document.getElementById("pts"), totEl = document.getElementById("total"), starsEl = document.getElementById("stars");
-function award(id, ok){ if(done.has(id)) return; done.add(id); if(ok) score++; renderScore(); }
+const okSet = new Set();
+let resultShown = false;
+function award(id, ok){ if(done.has(id)) return; done.add(id); if(ok){ score++; okSet.add(id); } renderScore();
+  if(done.size===total && !resultShown){ resultShown = true; setTimeout(showResult, 900); } }
 function renderScore(){
   ptsEl.textContent = score; totEl.textContent = total;
   const pct = total ? score/total : 0;
@@ -253,6 +298,55 @@ document.getElementById("check4").onclick = ()=>{
 };
 
 document.getElementById("reset").onclick = ()=>{ location.reload(); };
+
+/* ---- results page ---- */
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const SECTIONS = [["m","اختاري الإجابة الصحيحة"],["f","صوغي اسم التفضيل"],["c","مبالغة أم تفضيل؟"],["s","المملكة الأفضل"]];
+function showResult(){
+  const name = document.getElementById("sname").value.trim();
+  const pct = total ? Math.round(score/total*100) : 0;
+  document.getElementById("rtitle").textContent = name ? `أحسنتِ يا ${name}!` : "نتيجتك";
+  document.getElementById("rof").textContent = `${AR(score)} من ${AR(total)}`;
+  document.getElementById("rpct").textContent = AR(pct) + "٪";
+  const st = pct>=90?3:pct>=60?2:pct>0?1:0;
+  document.getElementById("rstars").textContent = "★".repeat(st) + "☆".repeat(3-st);
+  document.getElementById("rmsg").textContent = pct>=90 ? "ممتازة يا بطلة! أتقنتِ اسم التفضيل 🎉" : pct>=60 ? "أحسنتِ! راجعي الأخطاء القليلة لتصلي إلى القمة" : "لا بأس، راجعي القاعدة ثم أعيدي الاختبار، وستتفوقين";
+  const ul = document.getElementById("rbreak"); ul.innerHTML = "";
+  SECTIONS.forEach(([pre, label]) => {
+    const all = [...Array(total).keys()];
+    const n = { m: MCQ.length, f: FORM.length, c: CLS.length, s: 1 }[pre];
+    const got = [...okSet].filter(id => id.startsWith(pre)).length;
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${label}</span><b>${AR(got)} / ${AR(n)}</b><span class="bar2"><i style="width:${n ? got/n*100 : 0}%"></i></span>`;
+    ul.appendChild(li);
+  });
+  document.getElementById("view-sheet").hidden = true;
+  document.getElementById("view-result").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const bar = document.getElementById("rbar");
+  bar.style.strokeDashoffset = 326.7;
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.strokeDashoffset = 326.7 * (1 - pct/100); }));
+  if (pct >= 80) confetti();
+}
+document.getElementById("showres").onclick = () => { resultShown = true; showResult(); };
+document.getElementById("review").onclick = () => { document.getElementById("view-result").hidden = true; document.getElementById("view-sheet").hidden = false; window.scrollTo({ top: 0 }); };
+document.getElementById("retry").onclick = () => { try { sessionStorage.setItem("fresh", "1"); } catch (e) {} location.reload(); };
+document.getElementById("printres").onclick = () => { document.body.classList.add("printing-result"); window.print(); setTimeout(() => document.body.classList.remove("printing-result"), 500); };
+try { if (sessionStorage.getItem("fresh")) { sessionStorage.removeItem("fresh"); document.querySelectorAll("input,textarea").forEach(el => el.value = ""); } } catch (e) {}
+
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.getElementById("confetti"), ctx = cv.getContext("2d");
+  cv.hidden = false; cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#006C35","#C9A227","#2E8B57","#E2BC4A","#7C5CD6","#FF8A7A"];
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.5, r: 4 + Math.random()*5, c: cols[Math.floor(Math.random()*cols.length)], vy: 2 + Math.random()*3, vx: -1 + Math.random()*2, a: Math.random()*6 }));
+  let t = 0;
+  (function frame(){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.y += p.vy; p.x += p.vx; p.a += 0.1; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r); ctx.restore(); });
+    if (++t < 220) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; }
+  })();
+}
 renderScore();
 
 </script>
